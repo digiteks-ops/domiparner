@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domino Belajar 2 vs 2</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1c1c1a;--mu:#6b6a64;--bd:#d9d5ca;--ac:#1d6b4f;--bl:#2563eb;--tile:#fbfaf6;--dot:#1a1a1a;--tbd:#8a8678;--div:#8a8678;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ece9e1;--mu:#9a978d;--bd:#3a3c3f;--ac:#4ade9f;--bl:#60a5fa;--tile:#e9e6dc;--dot:#1a1a1a}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ece9e1;--mu:#9a978d;--bd:#3a3c3f;--ac:#4ade9f;--bl:#60a5fa;--tile:#e9e6dc;--dot:#1a1a1a}
+/* gaya kartu: gaple hitam dengan titik putih dan garis tengah kuningan */
+:root[data-card="gaple"]{--tile:#17171a;--dot:#f6f4ec;--tbd:#05050a;--div:#c9a24a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:4px 0 2px}.mu{color:var(--mu)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0}
+#sc{display:flex;flex-wrap:wrap;gap:6px 16px}#sc .cur{color:var(--ac);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* kartu domino: 2:1, sudut membulat, garis tengah + paku */
+.t{display:inline-flex;position:relative;background:var(--tile);border:2px solid var(--tbd);border-radius:8px;box-shadow:0 2px 3px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.18);vertical-align:middle}
+.t.v{flex-direction:column}
+.t::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--div);transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.h{width:30px;height:30px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:4px;gap:1px}
+.h+.h{border-left:2px solid var(--div)}
+.t.v .h+.h{border-left:0;border-top:2px solid var(--div)}
+.h i{border-radius:50%}.h i.on{background:var(--dot);box-shadow:inset 0 -1px 1px rgba(0,0,0,.35)}
+.t.bk{background:repeating-linear-gradient(45deg,var(--ac),var(--ac) 4px,transparent 4px,transparent 8px);opacity:.5}
+.t.bk::after{display:none}
+#bd{align-items:center;gap:4px}
+.tw{display:inline-block;padding:3px;border-radius:10px;border:2px solid transparent}
+.tw.pl{border-color:var(--ac);cursor:pointer}
+.tw[draggable="true"]{cursor:grab}
+.tw.rec{background:color-mix(in srgb,var(--ac) 30%,transparent)}
+.tw.hab{outline:2px dashed var(--bl);outline-offset:1px}
+.tw.sel{outline:3px solid #f59e0b;outline-offset:1px}
+.hand{padding:6px 0;border-top:1px solid var(--bd)}.hand:first-of-type{border-top:0}
+.hn{font-size:13px;margin-bottom:3px}.hand.cur .hn{color:var(--ac);font-weight:600}
+button{font:inherit;background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button:disabled{opacity:.4;cursor:default}
+#act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#lg{font-size:12.5px;color:var(--mu);max-height:110px;overflow:auto}
+summary{cursor:pointer;font-weight:600}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+select,input[type=number]{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:3px 6px;max-width:55%}
+input[type=range]{width:46%}
+.bar{height:8px;background:var(--bd);border-radius:4px;position:relative;flex:1}
+.bar b{position:absolute;top:0;height:8px;background:var(--bl);border-radius:4px}
+.hb{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.hb span:first-child{width:130px}
+.rl{font-size:13px;margin:4px 0 0;padding-left:18px}
+.pb{height:4px;background:var(--bd);border-radius:2px;overflow:hidden;margin-top:6px}
+.pb b{display:block;height:100%;width:0;background:var(--ac);animation:pbk linear forwards}
+@keyframes pbk{to{width:100%}}
+#cl ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}#cl li{margin:3px 0}
+</style></head><body><div class="w">
+<h1>Domino Belajar 2 vs 2</h1>
+<div class="mu">Kamu dan Mitra (duduk berseberangan) melawan Lawan 1 dan Lawan 2. Semua kartu terbuka untukmu, tetapi bot dan saran ★ hanya memakai kartu sendiri, papan, dan riwayat giliran lewat. Hijau = bisa dimainkan, ★ = saran strategi, garis putus-putus biru = tebakan sesuai kebiasaanmu.</div>
+
+<div class="c"><div id="sc"></div><div id="msg" style="margin-top:6px"></div><div id="act"></div></div>
+<div class="c"><div class="mu" id="en" style="font-size:13px;margin-bottom:4px"></div><div class="row" id="bd"></div></div>
+<div class="c" id="adv"></div>
+<div class="c" id="hs"></div>
+<div class="c" id="cl"></div>
+<div class="c"><div class="mu" style="font-size:12px">Catatan langkah</div><div id="lg"></div></div>
+
+<div class="c"><details><summary>Aturan &amp; pengaturan</summary>
+<p class="mu" style="font-size:13px">Aturan skor yang dipakai:</p>
+<ul class="rl">
+<li>Pembuka ronde pertama: pemegang 6|6 (bisa diganti). Ronde berikutnya: pemain yang lebih dulu habis kartu di ronde sebelumnya boleh membuka dengan kartu apa saja. Kalau ronde berakhir karena kunci, pembuka adalah pemain dengan kartu paling sedikit di tim pemenang</li>
+<li>Habis duluan: 1 poin</li>
+<li>Ceki: kartu terakhir bukan double dan cocok di kiri maupun kanan (kedua ujung berbeda), jadi bebas dipasang di sisi mana saja: 3 poin</li>
+<li>Palang (ujung kiri dan kanan sama-sama angka yang 7 kartunya sudah habis): 4 poin</li>
+<li>Ceki palang (ceki yang sekaligus mengunci): 4 poin</li>
+<li>Kunci: jumlah angka tim dibandingkan. Tim pengunci lebih rendah: 2 poin. Sama: 1 poin untuk lawan. Lawan lebih rendah: 3 poin untuk lawan</li>
+<li>Tanpa tumpukan. Kalau tidak ada kartu yang cocok, giliran pindah</li></ul>
+<p class="mu" style="font-size:13px">Pengaturan:</p>
+<label>Pembuka ronde pertama <select id="open" onchange="setCfg()"><option value="double">Pemegang 6|6</option><option value="free">Kamu mulai, bebas kartu</option></select></label>
+<label>Target skor tim <input type="number" id="target" min="5" max="100" step="1" style="width:80px" onchange="setCfg()"></label>
+<label>Jeda tiap kartu bot (detik) <input type="number" id="delay" min="0.5" max="10" step="0.5" style="width:80px" onchange="setOpt()"></label>
+<label>Gaya bot <select id="bot" onchange="setOpt()"><option value="learned">Meniru gaya yang dipelajari darimu</option><option value="manual">Bobot strategi manual</option></select></label>
+<label>Tampilan kartu <select id="card" onchange="setOpt()"><option value="ivory">Gading, titik hitam</option><option value="gaple">Hitam (gaple), titik putih</option></select></label>
+<label>Tampilkan kartu pemain lain <input type="checkbox" id="showall" onchange="setOpt()"></label>
+<p class="mu" style="font-size:13px">Bobot strategi (dipakai untuk saran ★, dan untuk bot bila gaya bot = manual):</p>
+<label>Angka besar dulu <input type="range" id="w_pips" min="-2" max="2" step="0.1" oninput="setW('pips',this.value)"></label>
+<label>Buang double lebih awal <input type="range" id="w_double" min="-2" max="2" step="0.1" oninput="setW('double',this.value)"></label>
+<label>Jaga fleksibilitas tangan <input type="range" id="w_flex" min="-2" max="2" step="0.1" oninput="setW('flex',this.value)"></label>
+<label>Blokir kedua lawan <input type="range" id="w_block" min="-2" max="2" step="0.1" oninput="setW('block',this.value)"></label>
+<label>Bantu mitra bisa main <input type="range" id="w_help" min="-2" max="2" step="0.1" oninput="setW('help',this.value)"></label>
+<p class="mu" style="font-size:13px">Gaya mainmu yang dipelajari program (bot meniru ini):</p>
+<div id="hab"></div><div id="stat" class="mu" style="font-size:13px;margin-top:6px"></div>
+<div class="row" style="margin-top:8px">
+<button class="g" onclick="applyHabit()">Pakai gayaku sebagai strategi</button>
+<button class="g" onclick="resetLearn()">Reset pembelajaran</button>
+<button class="g" onclick="newGame()">Permainan baru</button></div>
+</details></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),NM=['Kamu','Lawan 1','Mitra','Lawan 2'],TN=['Timmu','Tim lawan'];
+const P=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const LB={pips:'angka besar dulu',double:'buang double',flex:'jaga fleksibilitas',block:'blokir lawan',help:'bantu mitra'},K=Object.keys(LB);
+function ld(k,d){try{return Object.assign({},d,JSON.parse(localStorage.getItem(k)))}catch(e){return Object.assign({},d)}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const H0={pips:.3,double:.3,flex:.3,block:.3,help:.3};
+let cfg=ld('dom2_cfg',{open:'double',target:10,delay:4,bot:'learned',card:'ivory',showAll:true});
+let W=ld('dom2_w',{pips:.5,double:.6,flex:.8,block:1,help:.6});
+let H=ld('dom2_h',H0);
+const D0={moves:0,match:0,dbl:0,dblA:0,hi:0,rounds:0,wins:0};let ST=ld('dom2_st',D0);
+let S={},SC=[0,0],uid=0,RD=0,LASTW=-1,HS=[],ARR=false,SEL=-1,DR=-1;
+
+/* ---------- tampilan kartu ---------- */
+function half(n){let s='<div class="h">';for(let i=0;i<9;i++)s+='<i'+(P[n].includes(i)?' class="on"':'')+'></i>';return s+'</div>'}
+function tile(t,v){return '<span class="t'+(v?' v':'')+'">'+half(t[0])+half(t[1])+'</span>'}
+const sum=h=>h.reduce((s,t)=>s+t[0]+t[1],0);
+function ends(){return[S.board[0][0],S.board[S.board.length-1][1]]}
+
+/* ---------- aturan ---------- */
+function moves(h){
+ if(!S.board.length)return S.force?[{i:h.findIndex(t=>t[0]===6&&t[1]===6),side:'L'}]:h.map((_,i)=>({i,side:'L'}));
+ const E=ends(),r=[];
+ h.forEach((t,i)=>{const l=t[0]===E[0]||t[1]===E[0],q=t[0]===E[1]||t[1]===E[1];
+  if(l&&(E[0]!==E[1]||!q))r.push({i,side:'L'});if(q)r.push({i,side:'R'})});
+ return r}
+function after(p,m){
+ const h=S.hands[p],t=h[m.i];let ne,ceki=false;
+ if(!S.board.length)ne=[t[0],t[1]];
+ else{const E=ends();
+  /* ceki: kartu bukan double yang pas dengan kedua ujung yang berbeda */
+  ceki=t[0]!==t[1]&&E[0]!==E[1]&&((t[0]===E[0]&&t[1]===E[1])||(t[0]===E[1]&&t[1]===E[0]));
+  const e=m.side==='L'?E[0]:E[1],o=t[0]===e?t[1]:t[0];ne=m.side==='L'?[o,E[1]]:[E[0],o]}
+ const cnt=x=>S.board.filter(b=>b[0]===x||b[1]===x).length+(t[0]===x||t[1]===x?1:0);
+ const lock=S.board.length>0&&cnt(ne[0])===7&&cnt(ne[1])===7;
+ return{t,ne,ceki,emptied:h.length===1,lock,palang:lock&&ne[0]===ne[1]}}
+
+/* ---------- informasi yang boleh diketahui pemain p ---------- */
+const key=t=>Math.min(t[0],t[1])*7+Math.max(t[0],t[1]);
+function unseen(p){const k=new Set();S.hands[p].forEach(t=>k.add(key(t)));S.board.forEach(t=>k.add(key(t)));
+ const r=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)if(!k.has(a*7+b))r.push([a,b]);return r}
+/* taksiran jumlah angka tim saat kunci, tanpa melihat kartu pemain lain */
+function estSum(p,tp){
+ const un=unseen(p),U=un.reduce((s,t)=>s+t[0]+t[1],0);
+ const N=[1,2,3].reduce((s,d)=>s+S.hands[(p+d)%4].length,0)||1;
+ const s=[0,0];s[p%2]+=sum(S.hands[p])-(tp?tp[0]+tp[1]:0);
+ [1,2,3].forEach(d=>{const q=(p+d)%4;s[q%2]+=U*S.hands[q].length/N});
+ return[Math.round(s[0]),Math.round(s[1])]}
+function block(p,tp,est){
+ let s;
+ if(est)s=estSum(p,tp);
+ else{s=[0,0];S.hands.forEach((h,i)=>s[i%2]+=sum(h))}
+ const T=p%2,a=s[T],b=s[1-T],d=est?'':' Jumlah angka: '+TN[T]+' '+a+', '+TN[1-T]+' '+b+'.';
+ if(a<b)return{t:T,pts:2,n:'Kunci menang',d};
+ if(a===b)return{t:1-T,pts:1,n:'Kunci seri',d};
+ return{t:1-T,pts:3,n:'Kunci kalah',d}}
+function result(p,a,est){
+ const T=p%2;
+ if(a.emptied){
+  if(a.ceki&&a.lock)return{t:T,pts:4,n:'Ceki palang',d:''};
+  if(a.palang)return{t:T,pts:4,n:'Palang',d:''};
+  if(a.ceki)return{t:T,pts:3,n:'Ceki',d:''};
+  return{t:T,pts:1,n:'Habis duluan',d:''}}
+ if(a.palang)return{t:T,pts:4,n:'Palang',d:''};
+ if(a.lock)return block(p,a.t,est);
+ return null}
+function feat(p,m,a){
+ const h=S.hands[p],ne=a.ne,ok=x=>x[0]===ne[0]||x[1]===ne[0]||x[0]===ne[1]||x[1]===ne[1];
+ const rest=h.filter((_,i)=>i!==m.i),un=unseen(p);
+ /* peluang kartu pemain q cocok dengan ujung baru, dari kartu yang belum terlihat dan angka yang q pernah lewati */
+ const fr=q=>{const v=S.vd[q],pool=un.filter(t=>!v.includes(t[0])&&!v.includes(t[1]));return pool.length?pool.filter(ok).length/pool.length:0};
+ return{pips:(a.t[0]+a.t[1])/12,double:a.t[0]===a.t[1]?1:0,flex:rest.length?rest.filter(ok).length/rest.length:0,
+  block:1-(fr((p+1)%4)+fr((p+3)%4))/2,help:fr((p+2)%4)}}
+function evaluate(p,w){
+ return moves(S.hands[p]).map(m=>{const a=after(p,m),f=feat(p,m,a),r=result(p,a,true),c={};let sc=0;
+  K.forEach(k=>{c[k]=w[k]*f[k];sc+=c[k]});
+  if(r)sc+=(r.t===p%2?r.pts:-r.pts)*3;
+  return{m,f,c,sc,r,p}}).sort((a,b)=>b.sc-a.sc)}
+function why(e){
+ const f=K.filter(k=>e.c[k]>0.05).sort((a,b)=>e.c[b]-e.c[a]).slice(0,2).map(k=>LB[k]).join(', ');
+ const r=e.r?e.r.n+' '+(e.r.t===e.p%2?'+':'-')+e.r.pts+(f?'; ':''):'';
+ return r+(f||(e.r?'':'paling aman'))}
+function mt(p,m){const t=S.hands[p][m.i];return t[0]+'|'+t[1]+(S.board.length?(m.side==='L'?' di kiri':' di kanan'):'')}
+function lg(s){S.log.unshift(s);S.log=S.log.slice(0,30)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+
+/* ---------- alur permainan ---------- */
+function newGame(){SC=[0,0];RD=0;LASTW=-1;newRound()}
+function newRound(){
+ const all=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)all.push([a,b]);shuffle(all);
+ const hands=[];for(let i=0;i<4;i++)hands.push(all.splice(0,7));
+ const first=RD===0&&cfg.open==='double';
+ let st;
+ if(first)st=hands.findIndex(h=>h.some(t=>t[0]===6&&t[1]===6));
+ else if(RD===0||LASTW<0)st=0;
+ else st=LASTW;
+ const note=first?' (pemegang 6|6)':(RD>0&&LASTW>=0?' (pemenang ronde sebelumnya)':'');
+ RD++;HS=[];ARR=false;SEL=-1;
+ S={hands,board:[],pass:0,last:st,over:false,done:false,log:[],pend:null,msg:'',turn:st,id:++uid,force:first,vd:[[],[],[],[]]};
+ lg('Ronde baru. '+NM[st]+' mulai'+note+'.');next()}
+function apply(p,m){
+ const t=S.hands[p].splice(m.i,1)[0];
+ if(!S.board.length){S.board.push(t);return}
+ const E=ends();
+ if(m.side==='L')S.board.unshift(t[1]===E[0]?t:[t[1],t[0]]);else S.board.push(t[0]===E[1]?t:[t[1],t[0]])}
+function play(p,m,w){
+ const a=after(p,m),r=result(p,a);
+ lg(NM[p]+' main '+mt(p,m)+(a.ceki?' (ceki)':'')+(w?' ('+w+')':''));apply(p,m);S.pass=0;S.last=p;S.force=false;
+ if(r){endRound(r,a.emptied?p:-1);return}
+ S.turn=(p+1)%4;next()}
+function pass(p){
+ const E=ends();E.forEach(x=>{if(!S.vd[p].includes(x))S.vd[p].push(x)});
+ lg(NM[p]+' lewati giliran');S.pass++;
+ if(S.pass>=4){endRound(block(S.last,null,false),-1);return}
+ S.turn=(p+1)%4;next()}
+function next(){
+ render();if(S.over||S.turn===0)return;
+ const id=S.id;setTimeout(()=>{if(id!==S.id||S.over)return;bot(S.turn)},cfg.delay*1000)}
+function bot(p){
+ if(!moves(S.hands[p]).length){pass(p);return}
+ const w=cfg.bot==='learned'?H:W;
+ const ev=evaluate(p,w);ev.forEach(e=>e.sc+=Math.random()*.03);ev.sort((a,b)=>b.sc-a.sc);
+ play(p,ev[0].m,why(ev[0]))}
+
+/* ---------- giliran manusia ---------- */
+function pick(j){
+ if(ARR){SEL=SEL===j?-1:j;render();return}
+ if(S.turn!==0||S.over)return;
+ const ms=moves(S.hands[0]).filter(m=>m.i===j);
+ if(!ms.length)return;
+ if(ms.length===1)human(ms[0]);else{S.pend=ms;render()}}
+function human(m){
+ if(S.turn!==0||S.over)return;
+ const ev=evaluate(0,W),c=ev.find(e=>e.m.i===m.i&&e.m.side===m.side);S.pend=null;
+ HS.push(snap());if(HS.length>60)HS.shift();
+ if(c){ST.moves++;if(ev[0].m.i===m.i&&ev[0].m.side===m.side)ST.match++;
+  if(ev.some(e=>e.f.double)){ST.dblA++;if(c.f.double)ST.dbl++}
+  if(c.f.pips>=Math.max(...ev.map(e=>e.f.pips)))ST.hi++;
+  if(ev.length>1){K.forEach(k=>{const mean=ev.reduce((s,e)=>s+e.f[k],0)/ev.length;H[k]=Math.max(-2,Math.min(2,H[k]+0.15*(c.f[k]-mean)))});sv('dom2_h',H)}
+  sv('dom2_st',ST)}
+ SEL=-1;play(0,m,null)}
+function endRound(r,who){
+ S.over=true;SC[r.t]+=r.pts;ST.rounds++;if(r.t===0)ST.wins++;sv('dom2_st',ST);
+ if(who<0){const tm=[r.t,r.t+2].sort((a,b)=>S.hands[a].length-S.hands[b].length||sum(S.hands[a])-sum(S.hands[b]));who=tm[0]}
+ LASTW=who;
+ S.msg=r.n+'! '+TN[r.t]+' dapat +'+r.pts+' poin.'+(r.d||'');
+ if(SC[r.t]>=cfg.target){S.msg+=' '+TN[r.t]+' mencapai target, permainan selesai.';S.done=true}
+ else S.msg+=' '+NM[LASTW]+' mulai ronde berikutnya.';
+ lg(S.msg);render()}
+
+/* ---------- undo ---------- */
+function snap(){return JSON.stringify({S:Object.assign({},S,{pend:null}),SC,H,ST,RD,LASTW})}
+function undo(){
+ if(!HS.length)return;
+ const o=JSON.parse(HS.pop());
+ S=o.S;SC=o.SC;H=o.H;ST=o.ST;RD=o.RD;LASTW=o.LASTW;
+ S.id=++uid;S.pend=null;SEL=-1;sv('dom2_h',H);sv('dom2_st',ST);
+ lg('Undo: kembali ke sebelum langkahmu.');next()}
+
+/* ---------- susun kartu di tangan ---------- */
+function togArr(){ARR=!ARR;SEL=-1;render()}
+function mvCard(a,b){const h=S.hands[0];if(a<0||b<0||a>=h.length||b>=h.length||a===b)return;h.splice(b,0,h.splice(a,1)[0]);S.pend=null}
+function shift(d){if(SEL<0)return;const n=SEL+d;if(n<0||n>=S.hands[0].length)return;mvCard(SEL,n);SEL=n;render()}
+function sortHand(mode){
+ const h=S.hands[0];S.pend=null;SEL=-1;
+ if(mode==='big')h.sort((a,b)=>(b[0]+b[1])-(a[0]+a[1])||b[0]-a[0]);
+ else h.sort((a,b)=>Math.min(a[0],a[1])-Math.min(b[0],b[1])||Math.max(a[0],a[1])-Math.max(b[0],b[1]));
+ render()}
+function dgs(e,j){DR=j;try{e.dataTransfer.setData('text/plain',''+j);e.dataTransfer.effectAllowed='move'}catch(x){}}
+function dgd(e,j){e.preventDefault();if(DR>=0){mvCard(DR,j);DR=-1;SEL=-1;render()}}
+
+/* ---------- kesimpulan strategi ---------- */
+const TXT={pips:['mendahulukan kartu angka besar (beban poin dilepas lebih dulu)','menyimpan kartu angka besar sampai belakangan'],
+ double:['membuang double lebih awal','menyimpan double untuk belakangan'],
+ flex:['menjaga sisa kartu tetap bisa nyambung di ujung baru','kurang memperhatikan fleksibilitas sisa tangan'],
+ block:['memilih ujung yang kemungkinan besar tidak dimiliki kedua lawan','jarang berusaha memblokir lawan'],
+ help:['menyiapkan ujung yang cocok untuk kartu mitra','tidak terlalu memikirkan mitra']};
+function concl(){
+ const m=ST.moves,li=[];
+ K.slice().sort((a,b)=>Math.abs(H[b]-.3)-Math.abs(H[a]-.3)).forEach(k=>{
+  if(H[k]>=.6)li.push('Kamu cenderung kuat '+TXT[k][0]+'.');
+  else if(H[k]>=.4)li.push('Kamu agak sering '+TXT[k][0]+'.');
+  else if(H[k]<=0)li.push('Kamu cenderung '+TXT[k][1]+'.')});
+ let h='<b>Kesimpulan strategi</b>';
+ h+='<div class="mu" style="font-size:13px;margin-top:4px">'+(m<10?'Data gaya mainmu masih sedikit ('+m+' langkah), kesimpulan belum stabil.':'Dari '+m+' langkahmu, '+Math.round(ST.match/m*100)+'% sama dengan saran ★. Bot meniru gaya ini.')+
+  (ST.rounds?' Ronde dimenangkan timmu: '+ST.wins+' dari '+ST.rounds+'.':'')+'</div>';
+ h+='<ul>'+(li.length?li.slice(0,4).map(x=>'<li>'+x+'</li>').join(''):'<li>Gayamu masih netral, belum ada pola yang menonjol.</li>')+'</ul>';
+ h+='<div class="mu" style="font-size:13px;margin-top:8px">Prinsip yang dipakai AI (hanya dari kartunya sendiri, papan, dan siapa yang melewati giliran):</div><ul>'+
+ '<li>Double cuma cocok satu angka, jadi makin sulit dimainkan kalau ujung berubah. Buang lebih awal.</li>'+
+ '<li>Kalau permainan terkunci, jumlah angka yang kecil menang. Kartu besar yang tersisa jadi beban.</li>'+
+ '<li>Pemain yang lewat berarti tidak punya angka di kedua ujung. Arahkan ujung ke angka itu untuk menahan mereka.</li>'+
+ '<li>Hitung angka yang hampir habis. Kalau sudah 6 dari 7 kartu keluar, kunci atau palang sudah dekat. Pastikan jumlah timmu lebih kecil sebelum mengunci.</li>'+
+ '<li>Simpan kartu penutup yang fleksibel supaya peluang ceki (3 poin) tetap hidup.</li>'+
+ '<li>Kalau mitra sedang lewat, buka angka yang mungkin ia punya, bukan angka yang bisa dipakai lawan.</li></ul>';
+ return h}
+
+/* ---------- render ---------- */
+function render(){
+ const p=S.turn,my=p===0&&!S.over;
+ $('#sc').innerHTML=[0,1].map(i=>'<span class="'+(p%2===i&&!S.over?'cur':'')+'">'+TN[i]+(i?' (Lawan 1 + 2)':' (Kamu + Mitra)')+': <b>'+SC[i]+'</b></span>').join('')+'<span class="mu">Target: '+cfg.target+'</span>';
+ $('#msg').innerHTML=(S.msg||(NM[p]+(p===0?', giliranmu.':' sedang berpikir…')))+(!S.over&&p!==0?'<div class="pb"><b style="animation-duration:'+cfg.delay+'s"></b></div>':'');
+ $('#bd').innerHTML=S.board.length?S.board.map(t=>tile(t,t[0]===t[1])).join(''):'<span class="mu">Papan masih kosong</span>';
+ $('#en').textContent=S.board.length?'Ujung kiri: '+ends()[0]+'  ·  Ujung kanan: '+ends()[1]:'';
+ let act='',REC=null,HAB=null,adv='<span class="mu">Menunggu giliranmu…</span>';
+ const ms=my?moves(S.hands[0]):[];
+ if(S.over)act='<button onclick="'+(S.done?'newGame()':'newRound()')+'">'+(S.done?'Permainan baru':'Ronde berikutnya')+'</button>';
+ if(my&&S.pend)act+=S.pend.map((m,k)=>'<button onclick="human(S.pend['+k+'])">Pasang di '+(m.side==='L'?'kiri ('+ends()[0]+')':'kanan ('+ends()[1]+')')+'</button>').join('');
+ if(my&&!ms.length)act+='<button onclick="pass(0)">Lewati giliran</button>';
+ act+='<button class="g" onclick="undo()"'+(HS.length?'':' disabled')+'>↶ Undo'+(HS.length?' ('+HS.length+')':'')+'</button>';
+ if(my&&ms.length){
+  const ev=evaluate(0,W),eh=evaluate(0,H);REC=ev[0];HAB=eh[0];
+  adv='<b>★ Saran:</b> '+mt(0,REC.m)+' <span class="mu">— '+why(REC)+'</span>';
+  if(HAB.m.i!==REC.m.i||HAB.m.side!==REC.m.side)adv+='<br><b style="color:var(--bl)">Kebiasaanmu:</b> kamu cenderung memilih '+mt(0,HAB.m)+'. Coba bandingkan dengan sarannya.';
+  else adv+='<br><span class="mu">Sarannya sama dengan kebiasaanmu.</span>';
+  if(S.board.length&&ms.some(m=>after(0,m).ceki))adv+='<br><span class="mu">Kartu ini ceki: cocok di kiri dan kanan, bebas pilih sisi.</span>'}
+ else if(my)adv='Tidak ada kartu yang cocok. Giliran harus dilewati.';
+ if(S.over)adv='<span class="mu">Ronde selesai. Sisa kartu semua pemain ada di bawah.</span>';
+ $('#act').innerHTML=act;$('#adv').innerHTML=adv;
+ const hide=!cfg.showAll&&!S.over;
+ let hh='<div class="row" style="margin-bottom:6px"><button class="g" onclick="togArr()">'+(ARR?'✔ Selesai menyusun':'⇅ Susun kartu')+'</button>'+
+  '<button class="g" onclick="sortHand(\'big\')">Urut besar→kecil</button><button class="g" onclick="sortHand(\'num\')">Urut angka</button>'+
+  (ARR&&SEL>=0?'<button class="g" onclick="shift(-1)">◀</button><button class="g" onclick="shift(1)">▶</button>':'')+'</div>'+
+  (ARR?'<div class="mu" style="font-size:12px;margin-bottom:4px">Mode susun: ketuk kartu lalu geser dengan ◀ ▶. Di komputer kartu juga bisa ditarik ke posisi baru (tanpa mode ini pun bisa). Kartu tidak dimainkan saat mode susun aktif.</div>':'');
+ hh+=S.hands.map((hd,i)=>{
+  const cur=i===p&&!S.over,pl=new Set(cur?moves(hd).map(m=>m.i):[]),mine=i===0,hid=hide&&!mine;
+  const vd=S.vd[i].length?' · lewati di angka '+S.vd[i].slice().sort().join(','):'';
+  return '<div class="hand'+(cur?' cur':'')+'"><div class="hn">'+NM[i]+' <span class="mu">· '+TN[i%2]+' · '+(hid?hd.length+' kartu':sum(hd)+' poin')+(cur?' · giliran':'')+vd+'</span></div><div class="row">'+
+  hd.map((t,j)=>{
+   if(hid)return '<span class="tw"><span class="t bk"><div class="h"></div><div class="h"></div></span></span>';
+   const cls='tw'+(pl.has(j)?' pl':'')+(mine&&REC&&j===REC.m.i?' rec':'')+(mine&&HAB&&j===HAB.m.i?' hab':'')+(mine&&ARR&&SEL===j?' sel':'');
+   const at=mine?' onclick="pick('+j+')" draggable="true" ondragstart="dgs(event,'+j+')" ondragover="event.preventDefault()" ondrop="dgd(event,'+j+')"':'';
+   return '<span class="'+cls+'"'+at+'>'+tile(t,false)+'</span>'}).join('')+'</div></div>'}).join('');
+ $('#hs').innerHTML=hh;
+ $('#cl').innerHTML=concl();
+ $('#lg').innerHTML=S.log.slice(0,8).map(x=>'<div>'+x+'</div>').join('');
+ $('#hab').innerHTML=K.map(k=>'<div class="hb"><span>'+LB[k]+'</span><div class="bar"><b style="left:'+(H[k]>=0?50:50+H[k]*25)+'%;width:'+Math.abs(H[k])*25+'%"></b></div><span>'+H[k].toFixed(2)+'</span></div>').join('');
+ const m=ST.moves;$('#stat').textContent=m?'Langkah dipelajari: '+m+' · sama dengan saran: '+Math.round(ST.match/m*100)+'% · pilih double saat ada: '+(ST.dblA?Math.round(ST.dbl/ST.dblA*100):0)+'% · pilih angka tertinggi: '+Math.round(ST.hi/m*100)+'%':'Belum ada langkah yang dipelajari. Mainkan beberapa ronde.'}
+
+/* ---------- pengaturan ---------- */
+function applyCard(){document.documentElement.dataset.card=cfg.card}
+function setCfg(){cfg.open=$('#open').value;cfg.target=+$('#target').value||10;sv('dom2_cfg',cfg);newGame()}
+function setOpt(){cfg.delay=Math.max(.5,Math.min(10,+$('#delay').value||4));cfg.bot=$('#bot').value;cfg.card=$('#card').value;cfg.showAll=$('#showall').checked;sv('dom2_cfg',cfg);applyCard();render()}
+function setW(k,v){W[k]=+v;sv('dom2_w',W);render()}
+function sync(){$('#open').value=cfg.open;$('#target').value=cfg.target;$('#delay').value=cfg.delay;$('#bot').value=cfg.bot;$('#card').value=cfg.card;$('#showall').checked=!!cfg.showAll;K.forEach(k=>$('#w_'+k).value=W[k]);applyCard()}
+function applyHabit(){K.forEach(k=>W[k]=+H[k].toFixed(2));sv('dom2_w',W);sync();render()}
+function resetLearn(){H=Object.assign({},H0);ST=Object.assign({},D0);sv('dom2_h',H);sv('dom2_st',ST);render()}
+sync();newGame();
+</script></body></html>
