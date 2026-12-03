@@ -1,0 +1,2 @@
+# domiparner
+Belajar Domino
